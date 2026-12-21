@@ -1,4 +1,4 @@
-# TIGER 复现记录（Amazon Beauty，2026-12-18）
+# TIGER 复现记录（Amazon Beauty）
 
 ## 0. 结论
 
@@ -182,7 +182,7 @@ setsid nohup /workspace/envs/py312/bin/python -u scripts/03_train_tiger_safe.py 
 
 ---
 
-## 10. B 组启动记录（2026-12-18 14:02）
+## 10. B 组启动记录
 
 - 目的：用 bf16 重跑 200k，验证 100k 后是继续提升还是退化，并避免 fp16 的 NaN。
 - 启动时 PID：`1149616`
@@ -195,7 +195,7 @@ setsid nohup /workspace/envs/py312/bin/python -u scripts/03_train_tiger_safe.py 
 
 ---
 
-## 11. B 组结果（2026-12-18 17:48）
+## 11. B 组结果
 
 - bf16 200k 于 16:00 结束，耗时 1h58m，但**没有跑通**：
   - 约 53k 步开始发散：loss 1.47 → 1.85（53k）→ 3.68（54k）→ 8+（60k）。
@@ -256,7 +256,7 @@ cp outputs_rqvae_paper/semantic_ids.npy "$d/"
 
 ---
 
-## 13. d384 复跑（2026-12-18 18:06 启动）
+## 13. d384 复跑
 
 - 目的：只把最佳配置的 `d_model` 从 128 改成 384，其他不变，验证论文 13M 参数附近的表现。
 - 脚本：`scripts/03_train_tiger_exp.py`
@@ -279,11 +279,11 @@ setsid nohup /workspace/envs/py312/bin/python -u scripts/03_train_tiger_exp.py \
 
 ---
 
-## 14. d384 结果对照（2026-12-21）
+## 14. d384 结果对照
 
 ### 14.1 运行情况
 
-- 启动：2026-12-18 18:07；结束：20:57；耗时 2h50m；速度约 16.6→19.6 step/s。
+- 启动：耗时 2h50m；速度约 16.6→19.6 step/s。
 - 配置：只把 d_model 从 128 改成 384，其余与 75k 最佳一致（d_kv=64、d_ff=1024、4+4 层、6 头、Adafactor 0.01、warmup 10k、z_loss=1e-4、batch 256、no-user、fp16、200k）。
 - 参数：14.54M（d128 为 4.85M）。
 - **step 89,700 首次 NaN；100k 起权重全 NaN**；有效 checkpoint 只有 25k / 50k / 75k；`tiger_best.pt` 在 100k 被 NaN 指标覆盖，已损坏。
